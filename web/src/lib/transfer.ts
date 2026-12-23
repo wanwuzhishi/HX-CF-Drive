@@ -80,7 +80,7 @@ function putChunk(url: string, body: Blob, onSent: (loaded: number) => void): Pr
       }, STALL_MS);
     };
     xhr.open('PUT', url);
-    xhr.setRequestHeader('Authorization', `Bearer ${auth.get()}`);
+    // 分片接口只凭票据鉴权, 不带 Authorization: 跨域分片不会把令牌带到子域, 预检也少一个请求头
     xhr.upload.onprogress = (e) => {
       if (!e.lengthComputable) return;
       arm();
@@ -101,7 +101,7 @@ function putChunk(url: string, body: Blob, onSent: (loaded: number) => void): Pr
 /** 演示模式用的分片上传 (同原来的 fetch 写法) */
 async function putChunkDemo(url: string, body: Blob): Promise<ChunkResp> {
   const r = await fetch(url, {
-    method: 'PUT', headers: { Authorization: `Bearer ${auth.get()}` }, body,
+    method: 'PUT', body,
   }).catch(() => null);
   if (!r) return { status: 0, retryAfter: null, text: '' };
   const text = await r.text().catch(() => '');
